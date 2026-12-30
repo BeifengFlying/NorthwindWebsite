@@ -120,15 +120,17 @@ img {
 }
 .landing {
   --bar: clamp(48px, 7dvh, 70px);
-  --credit: calc(32px + env(safe-area-inset-bottom));
+  --bar-gap: calc(8px + env(safe-area-inset-bottom));
   position: relative;
   isolation: isolate;
   background: #274882;
   overflow: hidden;
 }
-.landing:has(.immersive) { --credit: 0px; }
 .inner { display: flex; flex-direction: column; }
-.inner #content { flex: 1; }
+.inner #content {
+  flex: 1;
+  min-height: calc(100dvh - var(--toolbar, 80px) - env(safe-area-inset-top));
+}
 .site-credit {
   display: flex;
   align-items: center;
@@ -143,12 +145,7 @@ img {
 .site-credit a { font-weight: 550; min-height: 32px; }
 .site-credit a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .landing .site-credit {
-  position: absolute;
-  inset: auto 0 0;
-  height: var(--credit);
-  padding-block: 0 env(safe-area-inset-bottom);
-  background: color-mix(in srgb, var(--tint) 85%, transparent);
-  backdrop-filter: blur(16px);
+  background: var(--tint);
   color: var(--ink);
   border: 0;
 }
@@ -167,7 +164,7 @@ img {
   position: absolute;
   z-index: -2;
   width: 100%;
-  height: calc(100% - var(--credit));
+  height: 100%;
   inset: 0;
   object-fit: cover;
   object-position: center bottom;
@@ -280,7 +277,7 @@ nav svg {
   width: 42px;
   height: 42px;
   position: relative;
-  border-radius: 50%;
+  -webkit-tap-highlight-color: transparent;
 }
 .language-picker select {
   position: absolute;
@@ -291,9 +288,14 @@ nav svg {
   cursor: pointer;
   font-size: 16px;
 }
-.language-picker:focus-within { outline: 2px solid currentColor; }
-.language-picker:hover { background: var(--glass); }
-.landing .language-picker:hover { background: #ffffff26; }
+.language-picker:has(select:focus-visible)::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  width: 18px;
+  border-bottom: 2px solid currentColor;
+  pointer-events: none;
+}
 .language-picker svg { width: 21px; height: 21px; }
 @media (min-width: 881px) and (max-width: 1160px) {
   .site nav { left: 50%; gap: 1.9vw; }
@@ -328,7 +330,7 @@ nav svg {
   color: #e7f5ff;
   pointer-events: none;
   transition: height 0.22s var(--out);
-  height: calc(max(12%, (var(--bar) + var(--credit)) * 1.7) + (var(--height) - 12) * 1%);
+  height: calc(max(12%, (var(--bar) + var(--bar-gap)) * 1.7) + (var(--height) - 12) * 1%);
 }
 [data-theme='dark'] .wave {
   color: #2e4d7a;
@@ -445,7 +447,7 @@ nav svg {
 }
 .social {
   position: absolute;
-  bottom: var(--credit);
+  bottom: var(--bar-gap);
   left: 50%;
   transform: translateX(-50%);
   gap: 12px;
@@ -485,7 +487,7 @@ nav svg {
   position: absolute;
   left: var(--edge);
   right: var(--edge);
-  bottom: var(--credit);
+  bottom: var(--bar-gap);
   color: var(--ink);
   height: var(--bar);
   gap: 12px;
@@ -818,7 +820,7 @@ body:has(dialog[open]) {
   .landing {
     --bar: 9%;
   }
-  .home:not(.immersive) .sky { height: calc(100% - var(--credit) - 22px); }
+  .home:not(.immersive) .sky { height: calc(100% - var(--bar-gap) - 22px); }
   .identity {
     bottom: 32%;
   }
@@ -876,8 +878,7 @@ body:has(dialog[open]) {
   .subtitle { margin-top: 5px; gap: 8px; }
   .options button { min-height: 42px; }
   .inner :is(h2, h3, details) { scroll-margin-top: calc(var(--toolbar) + 12px); }
-  .identity { bottom: max(26%, calc(86px + var(--credit))); }
-  .landing .site-credit { background: linear-gradient(transparent, var(--tint) 185%); }
+  .identity { bottom: max(26%, calc(86px + var(--bar-gap))); }
 }
 @media (max-width: 410px) {
   .player > span { width: 0; margin-right: auto; }
@@ -894,8 +895,8 @@ body:has(dialog[open]) {
 }
 @media (max-height: 480px) and (orientation: landscape) {
   .home { --avatar: clamp(50px, 19dvh, 82px); }
-  .home:not(.immersive) .sky { height: calc(100% - var(--credit) - 29px); }
-  .identity { bottom: calc(var(--bar) + var(--credit) + 19dvh); }
+  .home:not(.immersive) .sky { height: calc(100% - var(--bar-gap) - 29px); }
+  .identity { bottom: calc(var(--bar) + var(--bar-gap) + 19dvh); }
   .identity h1 { font-size: 23px; }
   .identity p { font-size: 13px; }
   .landing { --bar: 44px; }

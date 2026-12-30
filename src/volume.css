@@ -2,8 +2,8 @@
   position: absolute;
   z-index: 6;
   right: calc(var(--edge) + 48px);
-  bottom: calc(var(--credit) + var(--bar) / 2);
-  transform: translateY(50%);
+  top: calc(100dvh - var(--bar-gap) - var(--bar) / 2);
+  transform: translateY(-50%);
 }
 .immersive-volume {
   color: white;
@@ -12,8 +12,6 @@
 .inner .volume {
   top: 40px;
   right: calc(var(--edge) + 89px);
-  bottom: auto;
-  transform: translateY(-50%);
 }
 .inner .volume-panel {
   top: calc(100% + 10px);

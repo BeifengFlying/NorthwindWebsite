@@ -39,6 +39,15 @@ try {
       await page.waitForSelector('main')
       await page.evaluate(() => document.fonts.ready)
       assert.ok((await page.locator('.site-credit').innerText()).includes(site.copyright || site.name))
+      const footer = page.locator('.site-credit')
+      assert.ok((await footer.boundingBox()).y >= height - 1, path + ' footer in first viewport')
+      if (!path) {
+        await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight))
+        const box = await footer.boundingBox()
+        assert.ok(box.y + box.height <= height + 1 && box.y >= 0)
+        await check()
+        await page.evaluate(() => scrollTo(0, 0))
+      }
       if (path === 'blog/solutions') await page.locator('.solution-group button').first().click()
       await check()
     }
@@ -46,6 +55,12 @@ try {
   }
   await page.setViewportSize({ width: 375, height: 740 })
   await page.goto('/')
+  const picker = page.locator('.language-picker select')
+  await picker.focus()
+  await picker.selectOption('en')
+  await page.waitForFunction(() => document.documentElement.lang === 'en')
+  assert.equal(await page.locator('.language-picker').evaluate(el => getComputedStyle(el).outlineStyle), 'none')
+  await picker.selectOption('zh-Hans')
   if (site.card !== false) {
     await page.locator('.portrait').tap()
     await page.locator('.id-turn').tap()
