@@ -1,3 +1,4 @@
+import { useT } from './i18n'
 import React from 'react'
 
 const Tonearm = React.memo(function Tonearm() {
@@ -67,12 +68,13 @@ const Tonearm = React.memo(function Tonearm() {
 })
 
 export default function Turntable({ song, open, running }) {
+  const t = useT()
   return (
     <>
       <button
         className="vinyl"
         tabIndex={open ? 0 : -1}
-        aria-label={!open ? '抽出唱片' : song.audio ? (running ? '暂停歌曲' : '播放歌曲') : running ? '暂停唱片' : '旋转唱片'}
+        aria-label={!open ? t('抽出唱片') : song.audio ? (running ? t('暂停歌曲') : t('播放歌曲')) : running ? t('暂停唱片') : t('旋转唱片')}
       >
         <div className="grooves" />
         <div key={song.cover} className="vinyl-label">

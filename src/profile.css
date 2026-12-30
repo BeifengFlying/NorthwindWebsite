@@ -36,7 +36,10 @@
 .profile .dialog-body button.id-turn {
   font-size: 14px;
   font-weight: 550;
-  width: 148px;
+  min-width: 148px;
+  width: max-content;
+  max-width: 86vw;
+  padding-inline: 16px;
   height: 44px;
 }
 .profile .dialog-body button:hover {
@@ -50,60 +53,85 @@
   cursor: grab;
   user-select: none;
   -webkit-user-select: none;
-  touch-action: pan-y pinch-zoom;
+  touch-action: pinch-zoom;
 }
 .id-card {
   width: 100%;
   height: 100%;
-  --half: clamp(2.5px, .95cqw, 3.6px);
-  --radius: 3.9cqw;
+  --half: 3px;
+  --radius: calc(100cqw * 28 / 720);
   transform-style: preserve-3d;
-  transform: rotateX(4deg) rotateY(calc(var(--turn) + var(--pull, 0deg) - 5deg));
+  transform: rotateX(var(--tilt, 4deg)) rotateY(calc(var(--turn) + var(--pull, 0deg) - 5deg));
   transition: transform 0.56s cubic-bezier(0.32, 0.72, 0, 1);
 }
 .id-stage.dragging .id-card {
   transition: none;
   cursor: grabbing;
 }
-/* The four edge strips meet the face planes, including at a 90° turn. */
-.id-core, .id-core i, .id-core::before, .id-core::after {
+.id-core {
   position: absolute;
   inset: 0;
   pointer-events: none;
-}
-.id-core {
   transform-style: preserve-3d;
   border-radius: var(--radius);
-  background: #90949c;
+  --pink: #f5a4d7;
+  --mint: #8edfd3;
+  --gold: #f6d873;
   box-shadow: 0 18px 55px #02061459;
 }
-.id-core::before, .id-core::after {
-  content: '';
+.id-core span {
+  position: absolute;
+  inset: 0;
   border-radius: inherit;
-  background: #ddddda;
-  transform: translateZ(calc(var(--half) * .55));
-}
-.id-core::after {
-  background: #424450;
-  transform: translateZ(calc(var(--half) * -.55));
+  background: linear-gradient(135deg, var(--pink), var(--mint) 52%, var(--gold));
 }
 .id-core i {
-  --edge-ink: #101116, #303039 18%, #83818b 20%, #d8d6cf 50%, #bdbdbf 70%, #fff 96%;
+  position: absolute;
+  --depth: calc(2 * var(--half));
+  background: var(--surface);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.id-core :is(.edge-left, .edge-right) {
   inset-block: var(--radius);
-  right: auto;
-  width: calc(2 * var(--half));
-  background: linear-gradient(90deg, var(--edge-ink));
+  width: var(--depth);
+}
+.id-core .edge-left {
+  left: 0; --surface: linear-gradient(var(--pink), var(--mint) 89%, #9eded0);
   transform: translateX(-50%) rotateY(-90deg);
 }
-.id-core i:nth-child(2) { left: 100%; }
-.id-core i:nth-child(n+3) {
-  inset: 0 var(--radius) auto;
-  width: auto;
-  height: calc(2 * var(--half));
-  transform: translateY(-50%) rotateX(90deg);
-  background: linear-gradient(var(--edge-ink));
+.id-core .edge-right {
+  right: 0; --surface: linear-gradient(#a3d3d4, var(--mint) 18%, var(--gold));
+  transform: translateX(50%) rotateY(90deg);
 }
-.id-core i:last-child { top: 100%; }
+.id-core :is(.edge-top, .edge-bottom) {
+  inset-inline: var(--radius);
+  height: var(--depth);
+}
+.id-core .edge-top {
+  --surface: linear-gradient(90deg, var(--pink), #a3d3d4);
+  top: 0;
+  transform: translateY(-50%) rotateX(90deg);
+}
+.id-core .edge-bottom {
+  bottom: 0; --surface: linear-gradient(90deg, #9eded0, var(--gold));
+  transform: translateY(50%) rotateX(-90deg);
+}
+.id-core .bend {
+  /* Subpixel overlap covers the antialiased joins between tangent planes. */
+  width: calc(2 * var(--radius) * tan(var(--step) / 2) + .6px);
+  height: var(--depth);
+  top: var(--radius);
+  left: var(--radius);
+  transform: translate(-50%, -50%) rotateZ(var(--angle))
+    translateY(calc(-1 * var(--radius))) rotateX(90deg);
+}
+.id-core :is(.tr, .br) { left: calc(100% - var(--radius)); }
+.id-core :is(.br, .bl) { top: calc(100% - var(--radius)); }
+.id-core .tl { --surface: var(--pink); }
+.id-core .tr { --surface: #a3d3d4; }
+.id-core .br { --surface: var(--gold); }
+.id-core .bl { --surface: #9eded0; }
 .id-face {
   position: absolute;
   inset: 0;
@@ -142,10 +170,54 @@
   filter: drop-shadow(0 4px 4px #2818001f);
 }
 .id-back {
+  overflow: visible;
   transform: rotateY(180deg) translateZ(var(--half));
   background: #0a0a0a;
   color: white;
 }
+.id-back > :is(img, .id-default) { border-radius: inherit; }
+.home .peel, .profile .dialog-body button.peel {
+  --fold: 0%;
+  position: absolute;
+  z-index: 3;
+  display: block;
+  width: 83.33%;
+  height: auto;
+  left: 8.33%;
+  top: 26.25%;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  filter: drop-shadow(0 3px 4px #03052055);
+}
+.profile .dialog-body button.peel:hover { background: none; }
+.home .peel.loose, .profile .dialog-body button.peel.loose {
+  --w: min(302px, 62vw, 58dvh);
+  width: var(--w);
+  left: clamp(calc(var(--w) / 2), var(--sx), calc(100% - var(--w) / 2));
+  top: clamp(calc(66px + var(--w) * .18), var(--sy), calc(100% - 90px - var(--w) * .18));
+  transform: translate(-50%, -50%);
+}
+.peel img {
+  width: 100%;
+  pointer-events: none;
+  clip-path: inset(var(--fold) 0 0);
+  transition: clip-path .28s var(--out), transform .28s var(--out);
+}
+.peel img + img {
+  position: absolute;
+  inset: 0;
+  transform-origin: top;
+  transform: translateY(calc(2 * var(--fold))) scaleY(-1);
+  clip-path: inset(0 0 calc(100% - var(--fold)));
+  filter: grayscale(1) brightness(.75);
+}
+@media (hover: hover) {
+  .home .peel:hover, .profile .dialog-body button.peel:hover { --fold: 24%; }
+}
+.home .peel:active, .profile .dialog-body button.peel:active { --fold: 39%; cursor: grabbing; }
 .id-works {
   position: absolute;
   inset: 61% 8% auto;

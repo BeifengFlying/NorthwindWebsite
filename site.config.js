@@ -16,16 +16,23 @@ export default {
   },
   soundtrack: { title: 'Ridgeline', src: '/Ridgeline.m4a' },
   card: {
+    sticker: '/card/flying-wordmark-sticker.svg',
     front: '/card/flying-card-front.svg', back: '/card/flying-card-back.svg', qr: '/card/github.webp',
     alt: '北风 · 计算机科学与技术。算法、摄影、视频剪辑与网页开发，使用 C++、Python、HTML/CSS 和 JavaScript。',
   },
   projects: [
-    ['CourseWatch', 'https://github.com/BeifengFlying/CourseWatch', 'calendar'],
+    ['CourseWatch', '/coursewatch/', 'calendar'],
     ['DLU Wiki', '/dluwiki/', 'book'],
     ['题解合集', '/blog/solutions/', 'code'],
     ['算法社', 'https://oj.mcsog.top', 'award'],
   ],
   sections: ['photos', 'music', 'games', 'blog'],
   share: '/share/home.jpg',
-  wiki: true,
+  solutions: true,
+  extraPages: {
+    dluwiki: {
+      component: 'DluWiki', className: 'wiki-site', ownHeader: true,
+      title: 'DLU Wiki · 大理大学校园百科', description: '大理大学校园百科 DLU Wiki 的开发版界面及词条示例。',
+    },
+  },
 }

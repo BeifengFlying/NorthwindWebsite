@@ -157,7 +157,7 @@
   .wiki-faq summary svg { transition: transform .24s var(--out); }
   @keyframes wiki-in { from { opacity: .5; transform: translateY(5px); } }
 }
-@media (max-width: 900px) {
+@media (max-width: 1050px) {
   .wiki-demo, .wiki-shops { grid-template-columns: 1fr; gap: 30px; }
   .wiki-demo, .wiki-shops, .wiki-features { max-width: 620px; }
   .wiki-links { display: none; }
@@ -178,7 +178,7 @@
   .wiki-bar { padding-top: env(safe-area-inset-top); }
   .wiki-site .volume { top: calc(30px + env(safe-area-inset-top)); }
   .wiki-logo img { width: 94px; }
-  .wiki-bar { padding-right: calc(var(--gutter) + 38px); }
+  .wiki-bar { padding-right: calc(var(--gutter) + 44px); }
   .wiki-switch { gap: 2px; }
   .wiki-switch button { height: 42px; font-size: 14px; gap: 5px; padding: 0 min(3vw,15px); }
   .wiki-examples { gap: 6vw; }
@@ -188,4 +188,8 @@
   .merchant-shot > button { gap: 18px 0; }
   .wiki-zoom:not(.phone) img { max-width: none; width: 980px; }
   .wiki-zoom.merchant-shot img { width: 1480px; margin-left: -215px; }
+}
+@media (max-width: 420px) {
+  .wiki-bar > a:nth-of-type(2) { min-width: 44px; margin-right: 0; }
+  .wiki-bar > a:nth-of-type(2) span { display: none; }
 }

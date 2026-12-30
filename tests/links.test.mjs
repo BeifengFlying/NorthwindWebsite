@@ -17,7 +17,7 @@ test('platform links and explicit URLs', () => {
 })
 
 test('solution pages match their problem and produce a standalone entry', () => {
-  if (!site.sections.includes('blog') || !existsSync('posts/solutions')) return
+  if (site.solutions === false || !site.sections.includes('blog') || !existsSync('posts/solutions')) return
   for (const path of readdirSync('posts/solutions', { recursive: true })) {
     if (!path.endsWith('.md')) continue
     const post = readPost(join('posts/solutions', path))

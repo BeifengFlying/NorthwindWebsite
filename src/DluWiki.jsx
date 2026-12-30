@@ -1,3 +1,4 @@
+import { useT, LanguagePicker } from './i18n'
 import React, { useState } from 'react'
 import { ArrowLeft, ArrowUp, ArrowUpRight, BookOpen, Clock3, Map, Maximize2, Menu, Plus } from 'lucide-react'
 import { Modal } from './shared'
@@ -28,11 +29,12 @@ function Jump({ id, children, className }) {
 }
 
 function Shot({ file, title, format = '', children }) {
+  const t = useT()
   const [open, setOpen] = useState(false)
   const src = '/dluwiki/' + file
   return (
     <figure className={'wiki-shot ' + format}>
-      <button aria-label={'放大查看：' + title} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+      <button aria-label={t('放大查看') + ' · ' + title} aria-haspopup="dialog" onClick={() => setOpen(true)}>
         {children || <img src={src} alt={title} loading={format.includes('lead-') ? 'eager' : 'lazy'} />}
         <Maximize2 />
       </button>
@@ -95,13 +97,14 @@ const features = [
 ]
 
 function Features() {
+  const t = useT()
   const [choice, setChoice] = useState(0)
   const [example, setExample] = useState(0)
   const { title, description, examples } = features[choice]
   const [label, file, detail, format] = examples[example]
   return (
     <section className="wiki-frame wiki-features" id="features" tabIndex={-1}>
-      <div className="wiki-switch" role="group" aria-label="词条示例">
+      <div className="wiki-switch" role="group" aria-label={t('词条示例')}>
         {features.map(({ name, icon: Icon }, i) => (
           <button key={name} aria-pressed={choice === i} onClick={() => {
             if (choice !== i) { setChoice(i); setExample(0) }
@@ -135,19 +138,21 @@ const questions = [
 ]
 
 export default function DluWiki() {
+  const t = useT()
   return (
     <main className="wiki">
       <div className="wiki-bar">
         <Jump id="intro" className="wiki-logo"><img src="/dluwiki/dluwiki-logo.png" alt="DLU Wiki" /></Jump>
-        <div className="wiki-links" role="navigation" aria-label="项目导航">
-          {links.map(([id, label]) => <Jump key={id} id={id}>{label}</Jump>)}
+        <div className="wiki-links" role="navigation" aria-label={t('项目导航')}>
+          {links.map(([id, label]) => <Jump key={id} id={id}>{t(label)}</Jump>)}
         </div>
-        <a href="/"><ArrowLeft /> {site.brand}</a>
+        <a href="/" aria-label={t('返回首页')}><ArrowLeft /> <span>{site.brand}</span></a>
+        <LanguagePicker />
         <label className="wiki-picker">
           <Menu />
-          <select aria-label="项目导航" value="" onChange={(e) => jump(e.target.value)}>
-            <option value="" disabled>跳转至</option>
-            {links.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+          <select aria-label={t('项目导航')} value="" onChange={(e) => jump(e.target.value)}>
+            <option value="" disabled>{t('跳转至')}</option>
+            {links.map(([id, label]) => <option key={id} value={id}>{t(label)}</option>)}
           </select>
         </label>
       </div>
@@ -167,7 +172,7 @@ export default function DluWiki() {
       <Features />
       <section id="merchants" className="wiki-frame wiki-shops" tabIndex={-1}>
         <div>
-          <h2>校园商家</h2>
+          <h2>{t('校园商家')}</h2>
           <p>这是古城校区的部分店铺。列表可以按店名或位置搜索，评分来自同学的点评。</p>
           <small>2026 年 11 月 24 日收录：古城 79 家，下关 4 家。营业情况以门店为准。</small>
         </div>
@@ -176,7 +181,7 @@ export default function DluWiki() {
       <section id="community" className="wiki-community" tabIndex={-1}>
         <div className="wiki-frame wiki-demo">
           <div>
-            <h2>编辑与勘误</h2>
+            <h2>{t('编辑与勘误')}</h2>
             <p>词条的修订历史里能查到谁在什么时候改过哪一段。</p>
             <p>如果发现内容有误，可以把词条名和资料出处发给我。学校的通知请附上原文链接和发布日期。</p>
             <a href="mailto:beifengflying@163.com">beifengflying@163.com <ArrowUpRight /></a>
@@ -188,7 +193,7 @@ export default function DluWiki() {
         </div>
       </section>
       <section id="faq" tabIndex={-1} className="wiki-frame wiki-faq">
-        <h2>常见问题</h2>
+        <h2>{t('常见问题')}</h2>
         <div>
           {questions.map(([question, answer]) => (
             <details key={question}><summary>{question}<Plus /></summary><p>{answer}</p></details>
@@ -197,7 +202,7 @@ export default function DluWiki() {
       </section>
       <footer className="wiki-frame">
         <a href="/"><ArrowLeft /> {site.brand}</a>
-        <Jump id="intro">回到顶部 <ArrowUp /></Jump>
+        <Jump id="intro">{t('回到顶部')} <ArrowUp /></Jump>
       </footer>
     </main>
   )

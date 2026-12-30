@@ -1,10 +1,11 @@
+import { useT } from './i18n'
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Pause, Play, Check, Scan, Minimize, Link2 } from 'lucide-react'
 import { FaGithub, FaSteam } from 'react-icons/fa6'
 import { Modal } from './shared'
 import site from '../site.config'
 
-const Profile = lazy(() => import('./Profile'))
+const Profile = site.card === false ? null : lazy(import.meta.glob('./Profile.jsx')['./Profile.jsx'])
 const { github, steam, wallpaper, frame } = site
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const network = navigator.connection
@@ -35,6 +36,7 @@ function Wave({ height }) {
 }
 
 function Social() {
+  const t = useT()
   const [copied, setCopied] = useState(false)
   async function share() {
     try {
@@ -42,7 +44,7 @@ function Social() {
       setCopied(true)
       setTimeout(() => setCopied(false), 1800)
     } catch {
-      window.prompt('复制主页链接', location.href)
+      window.prompt(t('复制主页链接'), location.href)
     }
   }
   return (
@@ -53,24 +55,29 @@ function Social() {
       {steam && <a aria-label="Steam" title="Steam" href={steam} target="_blank" rel="noreferrer">
         <FaSteam />
       </a>}
-      <button title="复制主页链接" aria-label="复制主页链接" onClick={share}>
+      <button title={t('复制主页链接')} aria-label={t('复制主页链接')} onClick={share}>
         {copied ? <Check /> : <Link2 />}
       </button>
-      <span role="status">{copied ? '链接已复制' : ''}</span>
+      <span role="status">{copied ? t('链接已复制') : ''}</span>
     </div>
   )
 }
 
 function Identity({ animate, open }) {
+  const t = useT()
+  const Portrait = site.card === false ? 'div' : 'button'
+  const action = site.card === false ? {} : {
+    'aria-label': t('查看名片') + ' · ' + site.name, 'aria-haspopup': 'dialog', title: t('查看名片'), onClick: open,
+  }
   return (
     <section className="identity">
-      <button className="portrait" aria-label={`查看${site.name}的名片`} aria-haspopup="dialog" title="查看名片" onClick={open}>
-        <img className="face" src={site.avatar} alt={site.name + '的头像'} />
+      <Portrait className="portrait" {...action}>
+        <img className="face" src={site.avatar} alt={site.name + ' · ' + t('头像')} />
         {frame && <picture>
           <source media="(prefers-reduced-motion: reduce)" srcSet={frame.still} />
           <img className="frame" alt="" src={animate ? frame.animated : frame.still} fetchPriority="low" />
         </picture>}
-      </button>
+      </Portrait>
       <h1>
         <i />
         {site.name}
@@ -82,6 +89,7 @@ function Identity({ animate, open }) {
 }
 
 export default function Home({ settings, closeSettings, immersive, setImmersive }) {
+  const t = useT()
   const [height, setHeight] = useState(() =>
     Math.min(50, Math.max(8, Number(localStorage.maskHeight) || 12))
   )
@@ -93,6 +101,7 @@ export default function Home({ settings, closeSettings, immersive, setImmersive 
   const poster = useRef()
   const [paused, setPaused] = useState(true)
   const [profile, setProfile] = useState(false)
+  const [sticker, setSticker] = useState(null)
   const [error, setError] = useState(false)
   const [animate, setAnimate] = useState(false)
   function play() {
@@ -154,31 +163,32 @@ export default function Home({ settings, closeSettings, immersive, setImmersive 
       </div>
       <div className="player">
         {wallpaper.video && <button
-          aria-label={paused ? '播放壁纸' : '暂停壁纸'}
-          title={paused ? '播放壁纸' : '暂停壁纸'}
+          aria-label={paused ? t('播放壁纸') : t('暂停壁纸')}
+          title={paused ? t('播放壁纸') : t('暂停壁纸')}
           onClick={() => (paused ? play() : player.current.pause())}
         >
           {paused ? <Play /> : <Pause />}
         </button>}
-        <span role="status">{error ? '播放失败，点击重试' : wallpaper.title}</span>
+        <span role="status">{error ? t('播放失败，点击重试') : wallpaper.title}</span>
         <button
-          aria-label={immersive ? '返回首页' : '欣赏壁纸'}
-          title={immersive ? '返回首页' : '欣赏壁纸'}
+          aria-label={immersive ? t('返回首页') : t('欣赏壁纸')}
+          title={immersive ? t('返回首页') : t('欣赏壁纸')}
           onClick={() => setImmersive(!immersive)}
         >
           {immersive ? <Minimize /> : <Scan />}
         </button>
       </div>
-      {profile && (
+      {(profile || (sticker && !immersive)) && (
         <Suspense fallback={null}>
-          <Profile close={() => setProfile(false)} />
+          <Profile key={String(profile)} open={profile} close={() => setProfile(false)}
+            sticker={sticker} setSticker={setSticker} />
         </Suspense>
       )}
       {settings && (
-        <Modal label="调整蒙版" close={closeSettings} className="wallpaper-dialog">
-          <h2>调整蒙版</h2>
+        <Modal label={t('调整蒙版')} close={closeSettings} className="wallpaper-dialog">
+          <h2>{t('调整蒙版')}</h2>
           <label className="mask-label" htmlFor="curve">
-            弧形蒙版高度 <output>{height}%</output>
+            {t("弧形蒙版高度")} <output>{height}%</output>
           </label>
           <input
             id="curve"
@@ -190,7 +200,7 @@ export default function Home({ settings, closeSettings, immersive, setImmersive 
             onChange={(e) => mask(+e.target.value)}
           />
           <button className="reset-mask" onClick={() => mask(12)}>
-            恢复默认高度
+            {t("恢复默认高度")}
           </button>
         </Modal>
       )}

@@ -274,6 +274,34 @@ nav svg {
   margin-right: -10px;
   gap: 6px;
 }
+.language-picker {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  position: relative;
+  border-radius: 50%;
+}
+.language-picker select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 16px;
+}
+.language-picker:focus-within { outline: 2px solid currentColor; }
+.language-picker:hover { background: var(--glass); }
+.landing .language-picker:hover { background: #ffffff26; }
+.language-picker svg { width: 21px; height: 21px; }
+@media (min-width: 881px) and (max-width: 1160px) {
+  .site nav { left: 50%; gap: 1.9vw; }
+  .site nav a { font-size: 14px; gap: 5px; }
+}
+@media (min-width: 881px) and (max-width: 1040px) {
+  .site nav a svg { display: none; }
+}
 .tools button,
 .player > button,
 .close {
@@ -685,9 +713,11 @@ body:has(dialog[open]) {
     top: 90%;
     background: var(--card);
     color: var(--ink);
-    padding: 12px;
-    width: 190px;
-    border-radius: 18px;
+    padding: 7px;
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    justify-content: stretch;
+    border-radius: 16px;
     box-shadow: 0 10px 40px #1225442b;
     gap: 2px;
   }
@@ -699,9 +729,9 @@ body:has(dialog[open]) {
   }
   nav a {
     justify-content: flex-start;
-    padding: 3px 16px;
+    padding: 3px 11px;
     border-radius: 10px;
-    gap: 14px;
+    gap: 9px;
   }
   nav a[aria-current],
   nav a:hover {
@@ -825,7 +855,8 @@ body:has(dialog[open]) {
     backdrop-filter: blur(18px) saturate(140%);
   }
   .header-bar, .inner .header-bar { height: var(--toolbar); }
-  .brand { min-width: 0; max-width: calc(100% - 132px); }
+  .brand { min-width: 0; max-width: calc(100% - 172px); }
+  .language-picker { width: 44px; height: 44px; }
   .tools { margin-right: -6px; }
   .tools button, .social :is(a, button), .player > button:first-child, .player > button:not(:first-child) {
     width: 44px;
@@ -852,12 +883,14 @@ body:has(dialog[open]) {
   .player > span { width: 0; margin-right: auto; }
 }
 @media (max-width: 365px) {
+  .brand { font-size: 16px; gap: 4px; }
+  .brand svg { width: 24px; }
   .social { left: 45%; }
   .site-credit { gap: 7px; font-size: 10.5px; }
 }
 @media (max-width: 880px) {
   nav { max-height: calc(100dvh - var(--toolbar) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 8px); overflow: auto; overscroll-behavior: contain; }
-  nav a { min-height: 48px; }
+  nav a { min-height: 44px; }
 }
 @media (max-height: 480px) and (orientation: landscape) {
   .home { --avatar: clamp(50px, 19dvh, 82px); }

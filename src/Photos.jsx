@@ -1,3 +1,4 @@
+import { useT } from './i18n'
 import React, { useState, useEffect, useRef } from 'react'
 import { ChevronLeft, ChevronRight, Link2, Check } from 'lucide-react'
 import { Section, Modal } from './shared'
@@ -17,6 +18,7 @@ function tilt({ currentTarget: card, nativeEvent: e }) {
 }
 
 function SharePhoto() {
+  const t = useT()
   const [copied, setCopied] = useState(false)
   useEffect(() => {
     if (!copied) return
@@ -28,17 +30,18 @@ function SharePhoto() {
       await navigator.clipboard.writeText(location.href)
       setCopied(true)
     } catch {
-      window.prompt('复制照片链接', location.href)
+      window.prompt(t('复制照片链接'), location.href)
     }
   }
   return (
     <button className="photo-share" onClick={copy} aria-live="polite">
-      {copied ? <Check /> : <Link2 />}{copied ? '已复制' : '复制链接'}
+      {copied ? <Check /> : <Link2 />}{copied ? t('已复制') : t('复制链接')}
     </button>
   )
 }
 
 function Viewer({ index, visit }) {
+  const t = useT()
   const { src, height, file, name } = images[index]
   const scene = file || src + '-scene.webp'
   const [backdrop, setBackdrop] = useState('')
@@ -55,7 +58,7 @@ function Viewer({ index, visit }) {
     return () => document.removeEventListener('keydown', keys)
   }, [index])
   return (
-    <Modal className="viewer" label="查看照片" close={close}>
+    <Modal className="viewer" label={t('查看照片')} close={close}>
       <SharePhoto key={'share' + src} />
       {/* Hold the last finished scene while its replacement loads and fades in. */}
       <div className="photo-scene" aria-hidden="true" style={{ backgroundImage: backdrop }}>
@@ -90,13 +93,13 @@ function Viewer({ index, visit }) {
         </div>
       </figure>
       <div className="row">
-        <button aria-label="上一张" onClick={() => turn(-1)}>
+        <button aria-label={t('上一张')} onClick={() => turn(-1)}>
           <ChevronLeft />
         </button>
         <small aria-live="polite">
           {index + 1} / {images.length}
         </small>
-        <button aria-label="下一张" onClick={() => turn(1)}>
+        <button aria-label={t('下一张')} onClick={() => turn(1)}>
           <ChevronRight />
         </button>
       </div>
@@ -105,10 +108,11 @@ function Viewer({ index, visit }) {
 }
 
 export default function Photos({ item, visit }) {
+  const t = useT()
   const index = images.indexOf(item)
   return (
-    <Section title="摄影集" sub={images.length + ' 张照片'}>
-      {!images.length && <p className="center">暂无照片</p>}
+    <Section title={t('摄影集')} sub={t("# 张照片", images.length)}>
+      {!images.length && <p className="center">{t('暂无照片')}</p>}
       <div className={images.length === 7 ? 'photos collage' : 'photos'}>
         {images.map(({ src, height, file, name }, i) => (
           <button key={src} aria-haspopup="dialog" onClick={(e) => {

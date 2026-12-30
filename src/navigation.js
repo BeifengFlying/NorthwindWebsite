@@ -4,13 +4,7 @@ import Home from './Home'
 import Missing from './Missing'
 import site from '../site.config'
 
-const loaders = {
-  photos: () => import('./Photos'),
-  music: () => import('./Music'),
-  games: () => import('./Games'),
-  blog: () => import('./Blog'),
-  ...(site.wiki && { dluwiki: import.meta.glob('./DluWiki.jsx')['./DluWiki.jsx'] }),
-}
+import loaders from 'virtual:pages'
 const home = { route: '', Page: Home, title: site.name + ' · ' + site.brand }
 const missing = { route: '404', Page: Missing, title: '页面不存在 · ' + site.name }
 const blogIndex = (page) => page?.route === 'blog' && !page.item?.slug
@@ -18,7 +12,7 @@ const blogIndex = (page) => page?.route === 'blog' && !page.item?.slug
 async function resolve(path) {
   if (path === '/' || path === '/index.html') return home
   const [, route, slug] = /^\/([^/]+)(?:\/((?:solutions\/(?:[^/]+\/)?)?[^/]+))?\/?$/.exec(path) || []
-  if (!Object.hasOwn(loaders, route) || (route !== 'dluwiki' && !site.sections.includes(route))) return missing
+  if (!Object.hasOwn(loaders, route)) return missing
   const module = await loaders[route]()
   if (!slug) return { route, Page: module.default, title: module.pageTitle }
   if (!module.detail) return missing
@@ -60,7 +54,7 @@ export function useRoute() {
       if (blogIndex(next)) next.tabOffset = history.state?.tabOffset
       flushSync(() => setPage(next))
       if (!gallery && (!switchTab || mode === 'pop')) {
-        const anchor = next.route === 'dluwiki' && document.getElementById(location.hash.slice(1))
+        const anchor = location.hash && document.getElementById(location.hash.slice(1))
         if (anchor && !history.state?.y) anchor.scrollIntoView()
         else scrollTo(0, history.state?.y || 0)
         if (page && !document.querySelector('dialog[open]'))

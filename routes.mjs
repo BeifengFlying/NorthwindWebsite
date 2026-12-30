@@ -1,7 +1,6 @@
 import { copyFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { images } from './content/gallery.js'
 import site from './site.config.js'
 import { readPost } from './read-post.mjs'
 
@@ -44,7 +43,8 @@ const sections = {
   photos: ['摄影集', site.name + '的摄影作品。'],
   music: ['音乐', '从唱片架上抽出一张黑胶，翻翻我的歌单。'],
   games: ['游戏墙', '我的游戏收藏，按常玩或最近玩过排序。'],
-  blog: ['博客', site.name + '的文章与算法题解。'],
+  blog: site.articles === false ? ['题解', site.name + '的算法题解。']
+    : ['博客', site.name + (site.solutions === false ? '的文章。' : '的文章与算法题解。')],
 }
 await publish('', site.name + ' · ' + site.brand, site.bio, 'home')
 await publish('404', title('页面不存在'), '这页被风吹走了。')
@@ -53,18 +53,21 @@ for (const key of site.sections) {
   const [label, description] = sections[key]
   await publish(key, title(label), description, key)
 }
-if (site.wiki) await publish('dluwiki', 'DLU Wiki · 大理大学校园百科', '大理大学校园百科 DLU Wiki 的开发版界面及词条示例。', 'dluwiki')
+for (const [key, page] of Object.entries(site.extraPages || {}))
+  await publish(key, page.title, page.description, key)
 if (site.sections.includes('photos')) {
+  const { images } = await import('./content/gallery.js')
   for (const photo of images) {
     if (!/^[\w-]+$/.test(photo.id)) throw Error('照片 id 仅支持字母、数字、下划线或短横线：' + photo.id)
     await publish('photos/' + photo.id, title(photo.title), site.name + '的摄影作品《' + photo.name + '》', photo.id)
   }
 }
 if (site.sections.includes('blog')) {
-  await publish('blog/solutions', title('题解 · 博客'), '按平台、题号、题名和算法查找题解。', 'solutions')
+  if (site.solutions !== false) await publish('blog/solutions', title('题解 · 博客'), '按平台、题号、题名和算法查找题解。', 'solutions')
   const files = existsSync('posts') ? await readdir('posts', { recursive: true }) : []
   for (const file of files) {
     if (!/^(?:[^/]+|[^/]+\/index|solutions\/(?:[^/]+\/)?[^/]+)\.md$/.test(file.replaceAll('\\', '/'))) continue
+    if (file.replaceAll('\\', '/').startsWith('solutions/') ? site.solutions === false : site.articles === false) continue
     const post = readPost(join('posts', file))
     await publish('blog/' + post.slug, title(post.title), post.description,
       post.problem ? 'solutions' : 'blog', 'article')

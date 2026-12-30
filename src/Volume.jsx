@@ -1,3 +1,4 @@
+import { useT } from './i18n'
 import React, { useEffect, useRef, useState } from 'react'
 import { Volume2, VolumeX } from 'lucide-react'
 import './volume.css'
@@ -21,17 +22,31 @@ function formula(n) {
   }
 }
 
+// Keep playback local to this tab, even across reloads and external navigation.
+const key = 'northwind.audio:' + site.soundtrack?.src
+function savedTrack() {
+  try {
+    const { time, level, last } = JSON.parse(sessionStorage.getItem(key))
+    if (Number.isFinite(time) && time >= 0 && Number.isInteger(level) && level >= 0 && level <= 100 &&
+        Number.isInteger(last) && last > 0 && last <= 100) return { time, level, last }
+  } catch {}
+  return { time: 0, level: 0, last: 40 }
+}
+
 export default function Volume({ immersive, blocked, page }) {
+  const t = useT()
   const audio = useRef()
   const [failed, setFailed] = useState(false)
   const [open, setOpen] = useState(false)
-  const [level, setLevel] = useState(0)
+  const [saved] = useState(savedTrack)
+  const [level, setLevel] = useState(saved.level)
+  const [needsGesture, setNeedsGesture] = useState(false)
   const [dragging, setDragging] = useState(false)
   const [fixed, setFixed] = useState(false)
-  const last = useRef(40)
+  const last = useRef(saved.last)
   const trigger = useRef()
   const timer = useRef()
-  const label = level ? '关闭背景音乐' : '开启背景音乐'
+  const label = level && !needsGesture ? t('关闭背景音乐') : t('开启背景音乐')
 
   function show() {
     clearTimeout(timer.current)
@@ -40,13 +55,26 @@ export default function Volume({ immersive, blocked, page }) {
 
   function start() {
     const track = audio.current
-    if (!track.src || track.error) track.src = site.soundtrack.src
+    if (!track.src || track.error) {
+      track.src = site.soundtrack.src
+      if (saved.time) track.currentTime = saved.time
+    }
     setFailed(false)
+    setNeedsGesture(false)
     track.play().catch((err) => {
-      if (err.name === 'AbortError' || !track.isConnected) return
+      if (err.name === 'AbortError' || !track.isConnected || !saved.level) return
+      if (err.name === 'NotAllowedError') return setNeedsGesture(true)
       setLevel(0)
+      saved.level = 0
       setFailed(true)
     })
+  }
+
+  function persist() {
+    const track = audio.current
+    if (track?.readyState) saved.time = track.currentTime
+    saved.last = last.current
+    try { sessionStorage.setItem(key, JSON.stringify(saved)) } catch {}
   }
 
   function change(n) {
@@ -56,23 +84,60 @@ export default function Volume({ immersive, blocked, page }) {
       try { track.volume = n / 100 } catch {}
       if (Math.round(track.volume * 100) !== n) setFixed(true)
     }
+    saved.level = n
     setLevel(n)
+    setNeedsGesture(false)
     if (n) {
       last.current = n
       if (!blocked && track.paused) start()
     } else track.pause()
+    persist()
   }
 
   useEffect(() => setOpen(false), [page, blocked])
   useEffect(() => {
+    if (!needsGesture || !level || blocked) return
+    function retry(event) {
+      if (!document.hidden && !trigger.current.contains(event.target) && saved.level) start()
+    }
+    document.addEventListener('click', retry)
+    document.addEventListener('keydown', retry)
+    return () => {
+      document.removeEventListener('click', retry)
+      document.removeEventListener('keydown', retry)
+    }
+  }, [needsGesture, level, blocked])
+  useEffect(() => {
     const track = audio.current
+    let written = 0
+    function checkpoint() {
+      if (Date.now() - written < 1500) return
+      written = Date.now()
+      persist()
+    }
+    function pause() {
+      persist()
+      track.pause()
+    }
     function visibility() {
-      if (document.hidden || blocked || !level) track.pause()
-      else if (track.paused) start()
+      if (document.hidden || blocked || !saved.level) pause()
+      else if (track.paused) {
+        try { track.volume = saved.level / 100 } catch {}
+        if (Math.round(track.volume * 100) !== saved.level) setFixed(true)
+        start()
+      }
     }
     visibility()
+    track.addEventListener('timeupdate', checkpoint)
+    window.addEventListener('pagehide', pause)
+    window.addEventListener('pageshow', visibility)
     document.addEventListener('visibilitychange', visibility)
-    return () => document.removeEventListener('visibilitychange', visibility)
+    return () => {
+      track.removeEventListener('timeupdate', checkpoint)
+      window.removeEventListener('pagehide', pause)
+      window.removeEventListener('pageshow', visibility)
+      document.removeEventListener('visibilitychange', visibility)
+    }
   }, [blocked, level])
 
   useEffect(() => {
@@ -111,20 +176,20 @@ export default function Volume({ immersive, blocked, page }) {
       <button
         ref={trigger}
         aria-label={label}
-        title={blocked ? '歌曲播放中，背景音乐暂歇' : label + ' · ' + site.soundtrack.title}
+        title={blocked ? t('歌曲播放中，背景音乐暂歇') : label + ' · ' + site.soundtrack.title}
         aria-expanded={open}
         onClick={() => {
           show()
-          change(level ? 0 : last.current)
+          change(needsGesture ? level : level ? 0 : last.current)
         }}
       >
-        {level && !blocked ? <Volume2 /> : <VolumeX />}
+        {level && !blocked && !needsGesture ? <Volume2 /> : <VolumeX />}
       </button>
       {open && (
         <div className="volume-panel" data-dragging={dragging}>
-          {blocked ? <p role="status">{level ? '歌曲暂停后继续播放背景音乐' : '歌曲播放中，背景音乐已关闭'}</p> :
-            failed ? <p role="status">音乐播放失败，点击重试</p> :
-            fixed ? <p role="status">请用设备音量键调节</p> : (
+          {blocked ? <p role="status">{level ? t('歌曲暂停后继续播放背景音乐') : t('歌曲播放中，背景音乐已关闭')}</p> :
+            failed ? <p role="status">{t('音乐播放失败，点击重试')}</p> :
+            fixed ? <p role="status">{t('请用设备音量键调节')}</p> : (
             <>
               <div aria-hidden="true">
                 <span>{site.soundtrack.title}</span>
@@ -133,7 +198,7 @@ export default function Volume({ immersive, blocked, page }) {
               </div>
               <input
                 type="range"
-                aria-label="背景音乐音量"
+                aria-label={t('背景音乐音量')}
                 aria-valuetext={level + '%'}
                 value={level}
                 style={{ '--level': level + '%' }}

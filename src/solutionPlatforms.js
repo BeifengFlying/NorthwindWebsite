@@ -1,6 +1,6 @@
 export const platforms = [
-  { id: 'dluoj', name: 'DLUOJ', sub: 'DLUOJ 题集', color: '#ff8a3d', back: '#d76123' },
-  { id: 'luogu', name: 'Luogu', sub: 'Luogu 题集', color: '#7c9dff', back: '#5575d3' },
+  { id: 'dluoj', name: 'DLUOJ', sub: '题集', color: '#ff8a3d', back: '#d76123' },
+  { id: 'luogu', name: 'Luogu', sub: '题集', color: '#7c9dff', back: '#5575d3' },
   { id: 'leetcode', name: 'LeetCode', sub: '面试与数据结构', color: '#c9ef54', back: '#91b83b' },
   { id: 'codeforces', name: 'Codeforces', sub: '竞赛编程', color: '#ec77b7', back: '#b34f85' },
 ]

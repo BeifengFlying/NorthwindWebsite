@@ -11,7 +11,7 @@
 }
 .inner .volume {
   top: 40px;
-  right: calc(var(--edge) + 41px);
+  right: calc(var(--edge) + 89px);
   bottom: auto;
   transform: translateY(-50%);
 }
@@ -119,7 +119,7 @@
   .inner:not(.wiki-site) .volume {
     position: fixed;
     top: calc(env(safe-area-inset-top) + var(--toolbar) / 2);
-    right: calc(var(--edge) + 82px);
+    right: calc(var(--edge) + 126px);
   }
-  .inner:not(.wiki-site) .volume-panel { right: -82px; }
+  .inner:not(.wiki-site) .volume-panel { right: -126px; }
 }

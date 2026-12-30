@@ -1,3 +1,4 @@
+import { useT } from './i18n'
 import React, { useState, useRef, useLayoutEffect } from 'react'
 import { FaSteam } from 'react-icons/fa6'
 import { ArrowUpRight } from 'lucide-react'
@@ -36,6 +37,7 @@ function dimCover({ currentTarget: cover }) {
 }
 
 export default function Games() {
+  const t = useT()
   const [order, setOrder] = useState('常玩')
   const [filter, setFilter] = useState('全部')
   const grid = useRef()
@@ -72,14 +74,14 @@ export default function Games() {
   }, [order, filter])
   return (
     <Section
-      title="游戏墙"
+      title={t('游戏墙')}
       sub={
         <>
           {site.steam && <a href={site.steam} target="_blank" rel="noreferrer">
             <FaSteam />
             {site.steamName || site.name} <ArrowUpRight />
           </a>}
-          {list.length} 款
+          {t('# 款', list.length)}
         </>
       }
       tools={
@@ -127,7 +129,7 @@ export default function Games() {
         ))}
       </div>
       <p className="center">
-        {!items.length ? '暂无游戏' : epic.length ? 'Steam · Epic 游戏收藏' : site.gameNote}
+        {!items.length ? t('暂无游戏') : epic.length ? 'Steam · Epic ' + t('游戏收藏') : site.gameNote}
       </p>
     </Section>
   )

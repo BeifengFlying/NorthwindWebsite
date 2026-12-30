@@ -1,12 +1,14 @@
+import { useT } from './i18n'
 import React, { useLayoutEffect, useRef } from 'react'
 import { Disc3, Play } from 'lucide-react'
 
 // One continuous position in album units, even across the last/first seam.
 // During a gesture write directly to the compositor, not to React on every pixel.
 export function Rail({ ref, tracks, open, ...callbacks }) {
+  const t = useT()
   const root = useRef()
   const events = useRef()
-  events.current = { ...callbacks, open }
+  events.current = { ...callbacks, open, t }
 
   useLayoutEffect(() => {
     const el = root.current
@@ -33,7 +35,7 @@ export function Rail({ ref, tracks, open, ...callbacks }) {
       cards[i].setAttribute('aria-pressed', String(pressed))
       const song = tracks[i]
       const action = events.current.open ? '收回唱片' : song.audio ? '播放' : '抽出唱片'
-      cards[i].setAttribute('aria-label', pressed ? action + ' · ' + song.title : song.title)
+      cards[i].setAttribute('aria-label', pressed ? events.current.t(action) + ' · ' + song.title : song.title)
     }
     function paint() {
       const index = wrap(Math.round(pos))
@@ -216,10 +218,10 @@ export function Rail({ ref, tracks, open, ...callbacks }) {
     }
   }, [tracks, ref])
 
-  useLayoutEffect(() => ref.current.refresh(), [open, ref])
+  useLayoutEffect(() => ref.current.refresh(), [open, ref, t])
   return React.useMemo(
     () => (
-      <div ref={root} className="rail" aria-label="专辑封面">
+      <div ref={root} className="rail" aria-label={t('专辑封面')}>
         {tracks.map((s, i) => (
           <button key={i} className="sleeve" aria-label={s.title} aria-pressed={false} tabIndex={-1} type="button">
             <img loading="lazy" draggable="false" src={s.cover} alt="" />
@@ -230,6 +232,6 @@ export function Rail({ ref, tracks, open, ...callbacks }) {
         ))}
       </div>
     ),
-    [tracks]
+    [tracks, t]
   )
 }

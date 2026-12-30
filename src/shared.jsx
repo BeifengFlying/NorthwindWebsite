@@ -1,3 +1,4 @@
+import { useT } from './i18n'
 import React, { useRef, useLayoutEffect } from 'react'
 import { X } from 'lucide-react'
 
@@ -14,6 +15,7 @@ export function NorthwindMark() {
 }
 
 export function Modal({ label, close, children, className = '' }) {
+  const t = useT()
   const ref = useRef()
   useLayoutEffect(() => {
     const dialog = ref.current
@@ -31,7 +33,7 @@ export function Modal({ label, close, children, className = '' }) {
       }}
     >
       <div className="dialog-body">
-        <button className="close" aria-label="关闭" onClick={close}>
+        <button className="close" aria-label={t('关闭')} onClick={close}>
           <X />
         </button>
         {children}
@@ -56,10 +58,11 @@ export function Section({ title, sub, tools, children }) {
 }
 
 export function Options({ value, options, change }) {
+  const t = useT()
   return (
     <div className="options">
       {options.map((option) => (
-        <button key={option} aria-pressed={value === option} onClick={() => change(option)}>
+        <button key={t(option)} aria-pressed={value === option} onClick={() => change(option)}>
           {option}
         </button>
       ))}

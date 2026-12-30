@@ -2,5 +2,4 @@
 /solutions /blog/solutions/ 301
 /photography.html /photos/ 301
 /photography /photos/ 301
-/coursewatch.html https://github.com/BeifengFlying/CourseWatch 302
-/coursewatch https://github.com/BeifengFlying/CourseWatch 302
+/coursewatch.html /coursewatch/ 301

@@ -1,3 +1,4 @@
+import { useT } from './i18n'
 import React, { useRef, useState, useEffect } from 'react'
 import { ChevronLeft, ChevronRight, ArrowUpRight, ListMusic, Check, Volume1, VolumeX } from 'lucide-react'
 import { Section, Modal } from './shared'
@@ -24,11 +25,13 @@ const num = (i) => String(i + 1).padStart(2, '0')
 const total = tracks.length
 
 export default function Music({ setSongPlaying }) {
+  const t = useT()
   return total ? <Player setSongPlaying={setSongPlaying} /> :
-    <Section title="音乐" sub="我的歌单"><p className="center">暂无歌曲</p></Section>
+    <Section title={t('音乐')} sub={t('我的歌单')}><p className="center">{t('暂无歌曲')}</p></Section>
 }
 
 function Player({ setSongPlaying }) {
+  const t = useT()
   const [index, setIndex] = useState(0)
   const [list, setList] = useState(false)
   const [playback, setPlayback] = useState('closed')
@@ -94,25 +97,25 @@ function Player({ setSongPlaying }) {
         <img alt="" src={current.cover} />
       </div>
       <Section
-        title="音乐"
-        sub={'我的歌单 · ' + total + ' 首'}
+        title={t('音乐')}
+        sub={t('我的歌单') + ' · ' + t("# 首", total)}
         tools={
           <div className="music-tools row">
             {window.AudioContext && (
               <button
                 className="record-sound"
-                title={effects.enabled ? '关闭唱片机械音效' : '开启唱片机械音效'}
-                aria-label="唱片机械音效"
+                title={effects.enabled ? t('关闭唱片机械音效') : t('开启唱片机械音效')}
+                aria-label={t('唱片机械音效')}
                 aria-pressed={effects.enabled}
                 onClick={effects.toggle}
               >
                 {effects.enabled ? <Volume1 /> : <VolumeX />}
-                音效
+                {t("音效")}
               </button>
             )}
             <button className="tracklist" onClick={() => setList(true)}>
               <ListMusic />
-              全部歌曲
+              {t("全部歌曲")}
             </button>
           </div>
         }
@@ -140,7 +143,7 @@ function Player({ setSongPlaying }) {
         </div>
         <div className="song-info">
           <div className="row">
-            <button aria-label="上一首" onClick={() => move(-1)}>
+            <button aria-label={t('上一首')} onClick={() => move(-1)}>
               <ChevronLeft />
             </button>
             <div aria-live="polite" key={current.cover} className="track-meta">
@@ -152,7 +155,7 @@ function Player({ setSongPlaying }) {
                 {[current.artist, current.album].filter(Boolean).join('　·　')}
               </p>
             </div>
-            <button aria-label="下一首" onClick={() => move(1)}>
+            <button aria-label={t('下一首')} onClick={() => move(1)}>
               <ChevronRight />
             </button>
           </div>
@@ -170,11 +173,11 @@ function Player({ setSongPlaying }) {
               onPause={() => setSongPlaying(false)}
               onEnded={() => setPlayback('paused')} />
           )}
-          {playback === 'failed' && <p role="alert">音频暂时无法播放</p>}
+          {playback === 'failed' && <p role="alert">{t('音频暂时无法播放')}</p>}
         </div>
         {list && (
-          <Modal label="全部歌曲" close={() => setList(false)} className="songs">
-            <h2>全部歌曲</h2>
+          <Modal label={t('全部歌曲')} close={() => setList(false)} className="songs">
+            <h2>{t('全部歌曲')}</h2>
             <div className="song-list">
               {tracks.map((s, i) => (
                 <button
