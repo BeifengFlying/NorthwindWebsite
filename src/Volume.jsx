@@ -1,0 +1,151 @@
+import React, { useEffect, useRef, useState } from 'react'
+import { Volume2, VolumeX } from 'lucide-react'
+import './volume.css'
+import site from '../site.config'
+
+const examples = [
+  '1 − 1', <>lim<sub>x→0</sub> sin(x)/x</>, '1 + 1', '√9', '2²',
+  <>log<sub>10</sub> 100000</>, '10 − 4', '(15 − 1)/2', '√64',
+  <>∫<sub>0</sub>³ 2x dx</>, <>∑<sub>k=1</sub>¹⁰ 1</>,
+]
+
+function formula(n) {
+  if (n < examples.length) return examples[n]
+  if (n === 15) return '√225'
+  switch (n % 5) {
+    case 0: return <>∫<sub>0</sub>¹ {n} dx</>
+    case 1: return <>lim<sub>x→0</sub> sin({n}x)/x</>
+    case 2: return <>({n}x²/2)′|<sub>x=1</sub></>
+    case 3: return `det diag(${n}, 1)`
+    case 4: return <>ln(e<sup>{n}</sup>)</>
+  }
+}
+
+export default function Volume({ immersive, blocked, page }) {
+  const audio = useRef()
+  const [failed, setFailed] = useState(false)
+  const [open, setOpen] = useState(false)
+  const [level, setLevel] = useState(0)
+  const [dragging, setDragging] = useState(false)
+  const [fixed, setFixed] = useState(false)
+  const last = useRef(40)
+  const trigger = useRef()
+  const timer = useRef()
+  const label = level ? '关闭背景音乐' : '开启背景音乐'
+
+  function show() {
+    clearTimeout(timer.current)
+    setOpen(true)
+  }
+
+  function start() {
+    const track = audio.current
+    if (!track.src || track.error) track.src = site.soundtrack.src
+    setFailed(false)
+    track.play().catch((err) => {
+      if (err.name === 'AbortError' || !track.isConnected) return
+      setLevel(0)
+      setFailed(true)
+    })
+  }
+
+  function change(n) {
+    const track = audio.current
+    // Some mobile browsers reserve volume control for the hardware buttons.
+    if (!fixed) {
+      try { track.volume = n / 100 } catch {}
+      if (Math.round(track.volume * 100) !== n) setFixed(true)
+    }
+    setLevel(n)
+    if (n) {
+      last.current = n
+      if (!blocked && track.paused) start()
+    } else track.pause()
+  }
+
+  useEffect(() => setOpen(false), [page, blocked])
+  useEffect(() => {
+    const track = audio.current
+    function visibility() {
+      if (document.hidden || blocked || !level) track.pause()
+      else if (track.paused) start()
+    }
+    visibility()
+    document.addEventListener('visibilitychange', visibility)
+    return () => document.removeEventListener('visibilitychange', visibility)
+  }, [blocked, level])
+
+  useEffect(() => {
+    if (!open) return
+    const group = trigger.current.parentNode
+    const outside = (e) => {
+      if (!group.contains(e.target)) setOpen(false)
+    }
+    const escape = (e) => {
+      if (e.key !== 'Escape') return
+      e.stopPropagation()
+      if (group.contains(document.activeElement)) trigger.current.focus()
+      setOpen(false)
+    }
+    document.addEventListener('pointerdown', outside)
+    document.addEventListener('keydown', escape, true)
+    return () => {
+      clearTimeout(timer.current)
+      document.removeEventListener('pointerdown', outside)
+      document.removeEventListener('keydown', escape, true)
+    }
+  }, [open])
+
+  return (
+    <div
+      className={'volume' + (immersive ? ' immersive-volume' : '')}
+      onPointerEnter={(e) => e.pointerType === 'mouse' && show()}
+      onPointerLeave={(e) => {
+        if (e.pointerType === 'mouse' && !e.buttons && !e.currentTarget.querySelector(':focus-visible'))
+          timer.current = setTimeout(() => setOpen(false), 260)
+      }}
+      onFocus={show}
+      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}
+    >
+      <audio ref={audio} loop preload="none" />
+      <button
+        ref={trigger}
+        aria-label={label}
+        title={blocked ? '歌曲播放中，背景音乐暂歇' : label + ' · ' + site.soundtrack.title}
+        aria-expanded={open}
+        onClick={() => {
+          show()
+          change(level ? 0 : last.current)
+        }}
+      >
+        {level && !blocked ? <Volume2 /> : <VolumeX />}
+      </button>
+      {open && (
+        <div className="volume-panel" data-dragging={dragging}>
+          {blocked ? <p role="status">{level ? '歌曲暂停后继续播放背景音乐' : '歌曲播放中，背景音乐已关闭'}</p> :
+            failed ? <p role="status">音乐播放失败，点击重试</p> :
+            fixed ? <p role="status">请用设备音量键调节</p> : (
+            <>
+              <div aria-hidden="true">
+                <span>{site.soundtrack.title}</span>
+                <i>{formula(level)}</i>
+                <b>{level}%</b>
+              </div>
+              <input
+                type="range"
+                aria-label="背景音乐音量"
+                aria-valuetext={level + '%'}
+                value={level}
+                style={{ '--level': level + '%' }}
+                onChange={(e) => change(e.target.valueAsNumber)}
+                onPointerDown={() => setDragging(true)}
+                onPointerUp={() => setDragging(false)}
+                onPointerCancel={() => setDragging(false)}
+              />
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}

@@ -1,0 +1,125 @@
+.volume {
+  position: absolute;
+  z-index: 6;
+  right: calc(var(--edge) + 48px);
+  bottom: calc(var(--credit) + var(--bar) / 2);
+  transform: translateY(50%);
+}
+.immersive-volume {
+  color: white;
+  filter: drop-shadow(0 1px 3px #0009);
+}
+.inner .volume {
+  top: 40px;
+  right: calc(var(--edge) + 41px);
+  bottom: auto;
+  transform: translateY(-50%);
+}
+.inner .volume-panel {
+  top: calc(100% + 10px);
+  bottom: auto;
+  transform-origin: 86% top;
+}
+.inner .volume-panel::after { inset: -12px 0 100%; }
+@media (max-width: 880px) {
+  .inner .volume { top: 37px; right: calc(var(--edge) + 67px); }
+}
+@media (max-width: 600px) {
+  .landing .volume { right: calc(var(--edge) + 38px); }
+  .inner .volume-panel { right: -58px; }
+}
+.volume button {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+.volume button[aria-expanded='true'] {
+  color: var(--ink);
+  background: var(--glass);
+}
+.volume-panel {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  right: -12px;
+  width: min(228px, 76vw);
+  padding: 13px 17px 5px;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--card) 94%, transparent);
+  border: 1px solid var(--glass);
+  border-radius: 19px;
+  box-shadow: 0 8px 28px #0a234b33;
+  transform-origin: 86% bottom;
+  animation: pop 0.2s var(--out);
+}
+.volume-panel::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 -12px;
+}
+.volume-panel div {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  line-height: 21px;
+}
+.volume-panel p {
+  font-size: 13px;
+  padding-bottom: 8px;
+  text-align: center;
+}
+.volume-panel b {
+  margin-left: auto;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+.volume-panel i {
+  display: none;
+  font: 17px/21px 'Cambria Math', 'Times New Roman', serif;
+}
+.volume-panel :is(sup, sub) {
+  line-height: 0;
+  font-size: 0.68em;
+}
+.volume-panel:is([data-dragging='true'], :has(input:focus-visible)) span {
+  display: none;
+}
+.volume-panel:is([data-dragging='true'], :has(input:focus-visible)) i {
+  display: block;
+}
+.volume-panel input {
+  display: block;
+  width: 100%;
+  height: 38px;
+  margin: 0;
+  appearance: none;
+  background: linear-gradient(to right, var(--accent) var(--level), var(--line) 0) center / 100% 5px no-repeat;
+  border-radius: 16px;
+  outline-offset: 0;
+  outline-color: var(--accent);
+  cursor: pointer;
+  touch-action: none;
+}
+.volume-panel input::-webkit-slider-thumb {
+  appearance: none;
+  width: 17px;
+  height: 17px;
+  background: var(--accent);
+  border: 3px solid var(--card);
+  border-radius: 50%;
+  box-shadow: 0 1px 5px #143c7759;
+}
+.volume-panel input::-moz-range-thumb {
+  background: var(--accent);
+  border: 3px solid var(--card);
+}
+@media (max-width: 880px), (max-height: 530px) {
+  .landing .volume { right: calc(var(--edge) + 38px); }
+  .volume button { width: 44px; height: 44px; }
+  .inner:not(.wiki-site) .volume {
+    position: fixed;
+    top: calc(env(safe-area-inset-top) + var(--toolbar) / 2);
+    right: calc(var(--edge) + 82px);
+  }
+  .inner:not(.wiki-site) .volume-panel { right: -82px; }
+}

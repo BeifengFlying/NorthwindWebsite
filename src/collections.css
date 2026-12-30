@@ -1,0 +1,388 @@
+.photos,
+.games {
+  display: grid;
+  gap: 22px;
+  grid-template-columns: repeat(3, 1fr);
+}
+.photos {
+  grid-auto-rows: clamp(210px, 23vw, 315px);
+  grid-auto-flow: dense;
+}
+.photos button {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--line);
+  isolation: isolate;
+}
+.collage button:nth-child(2),
+.collage button:nth-child(5) {
+  grid-row: span 2;
+}
+.collage button:nth-child(4) {
+  grid-column: span 2;
+}
+@media (min-width: 971px) {
+  .collage button:nth-child(4) {
+    grid-column: span 3;
+    order: 1;
+  }
+  .collage button:nth-child(7) {
+    grid-row: span 2;
+  }
+  .collage button:nth-child(6) {
+    grid-column: 2;
+  }
+}
+.photos img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s;
+}
+
+.viewer {
+  --gutter: max(68px, 12dvh, calc(60px + env(safe-area-inset-top)), calc(60px + env(safe-area-inset-bottom)));
+  background: #0a1220;
+  border-radius: 0;
+  isolation: isolate;
+  color: white;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
+}
+.viewer::backdrop {
+  background: #0a1220;
+  backdrop-filter: none;
+}
+.viewer .dialog-body {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 0;
+  pointer-events: none;
+}
+.viewer .dialog-body > :not(.photo-scene) {
+  pointer-events: auto;
+}
+.photo-scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: center / cover no-repeat;
+}
+.photo-scene img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+}
+.photo-scene img.ready {
+  opacity: 1;
+  animation: fade 0.38s var(--out);
+}
+.photo-scene::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#060b16a6, #060b166b 32%, #060b1675 66%, #060b16cd);
+}
+[data-theme='dark'] .photo-scene::after {
+  background-color: #03071240;
+}
+.flash-card {
+  width: min(89vw, 1400px, calc((100dvh - 2 * var(--gutter)) * var(--ratio)));
+  aspect-ratio: var(--ratio);
+  touch-action: pan-y pinch-zoom;
+}
+.flash-card div {
+  position: relative;
+  overflow: hidden;
+  height: 100%;
+  border-radius: clamp(10px, 1.8vmin, 18px);
+  background-size: cover;
+  box-shadow: 0 0 0 1px #ffffff6b, 0 1px #fcfcf8, 0 2px #e1e2e4, 0 3px #aaadb7,
+    0 4px #747889, 0 9px 14px #01071442, 0 24px 55px #0107146b;
+  pointer-events: none;
+}
+.flash-card img {
+  width: 100%;
+  height: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flash-card {
+    animation: deal 0.48s cubic-bezier(0.2, 0.8, 0.25, 1);
+  }
+  .flash-card div {
+    transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.25, 1);
+  }
+  .flash-card div::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    background: linear-gradient(115deg, transparent 23%, #c1e3ff10, #fff4, #ffe0c610, transparent 77%);
+    animation: glint 0.75s ease-out;
+    transition: transform 0.24s ease-out, opacity 0.4s;
+  }
+  @media (hover: hover) {
+    .flash-card:hover div {
+      transform: perspective(1900px) rotateX(calc(var(--y, 0) * -14deg)) rotateY(calc(var(--x, 0) * 14deg)) scale(1.03);
+      transition-duration: 0.24s;
+    }
+    .flash-card:hover div::after {
+      opacity: 0.45;
+      transform: translateX(calc((var(--x, 0) + var(--y, 0) * 0.4) * 100%));
+    }
+  }
+  @keyframes deal {
+    from {
+      opacity: 0;
+      transform: perspective(1200px) rotateY(-9deg) translateY(14px) scale(0.94);
+    }
+  }
+  @keyframes glint {
+    from {
+      opacity: 1;
+      transform: translateX(-90%);
+    }
+  }
+}
+.viewer .row {
+  position: absolute;
+  bottom: max(env(safe-area-inset-bottom), calc(var(--gutter) / 2 - 22px));
+  gap: 22px;
+}
+.viewer small {
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 4px #0009;
+}
+.viewer .close {
+  top: max(12px, 3vmin, env(safe-area-inset-top));
+  right: max(12px, 3vmin, env(safe-area-inset-right));
+}
+.viewer .dialog-body button.photo-share {
+  position: absolute;
+  top: max(12px, 3vmin, env(safe-area-inset-top));
+  left: max(12px, 3vmin, env(safe-area-inset-left));
+  color: white;
+  width: auto;
+  height: 42px;
+  padding: 0 16px;
+  border: 1px solid #ffffff30;
+  background: #08142e5c;
+  border-radius: 22px;
+  font-size: 14px;
+  backdrop-filter: blur(8px);
+}
+.viewer .photo-share svg { width: 17px; }
+.viewer .dialog-body button.photo-share:hover { background: #08142e96; }
+.viewer .close,
+.viewer .row button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid #ffffff30;
+  background: #08142e5c;
+  backdrop-filter: blur(8px);
+}
+.viewer button:hover {
+  background: #fff3;
+}
+.games {
+  grid-template-columns: repeat(6, 1fr);
+  row-gap: 32px;
+}
+.games a {
+  display: block;
+  min-width: 0;
+}
+.game-cover {
+  border-radius: 13px;
+  box-shadow: 0 5px 16px #0a264b14;
+  transition: box-shadow 0.25s;
+}
+.game-cover img {
+  width: 100%;
+  border-radius: inherit;
+  aspect-ratio: 2/3;
+  object-fit: cover;
+  background: var(--line);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .photos button:hover img {
+    transform: scale(1.045);
+  }
+  .games a:hover {
+    transform: translateY(-5px);
+  }
+  .game-cover:hover {
+    position: relative;
+    isolation: isolate;
+    box-shadow: 0 12px 24px #0a264b36;
+  }
+  .game-cover:hover::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: 15px;
+    background: conic-gradient(from var(--beam, 0rad), #f4fdff, #80ddff 4%, var(--accent) 9%,
+      transparent 17% 83%, var(--accent) 91%, #80ddff 96%, #f4fdff);
+    filter: drop-shadow(0 0 5px #418dfac9);
+    opacity: var(--shine, 0);
+    transition: opacity 0.14s ease-out;
+  }
+}
+.games strong {
+  display: block;
+  font-size: 15px;
+  padding-top: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.games span,
+.games + p {
+  color: var(--muted);
+  font-size: 13px;
+}
+.empty-blog {
+  color: var(--muted);
+  text-align: center;
+  padding-top: 14vh;
+  font-size: 15px;
+}
+.game-tools {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.games .placeholder {
+  width: 100%;
+  aspect-ratio: 2/3;
+  border-radius: 13px;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  color: white;
+  background: linear-gradient(150deg, #3c505d, #152033);
+  padding: 16px;
+  font-weight: 700;
+}
+.games a[aria-disabled='true'] {
+  cursor: default;
+}
+.posts a {
+  padding: 32px 0;
+  border-top: 1px solid var(--line);
+  gap: clamp(16px, 5vw, 84px);
+  justify-content: flex-start;
+}
+.posts a:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.posts time,
+.posts p,
+.prose small {
+  font-size: 14px;
+  color: var(--muted);
+}
+.posts h2 {
+  font-size: clamp(19px, 2.3vw, 26px);
+  margin-bottom: 5px;
+}
+.posts a svg {
+  margin-left: auto;
+  width: 24px;
+  height: 24px;
+}
+.posts a:hover,
+.prose a {
+  color: var(--accent);
+}
+.prose {
+  max-width: 720px;
+  line-height: 2;
+  overflow-wrap: anywhere;
+}
+.prose > a {
+  width: max-content;
+  font-size: 15px;
+}
+.prose h1 {
+  line-height: 1.45;
+  margin: 28px auto 10px;
+  font-size: clamp(27px, 4vw, 42px);
+}
+.prose p,
+.prose h2 {
+  margin-top: 1.5em;
+}
+.prose img {
+  width: 100%;
+  border-radius: 12px;
+}
+.prose article a {
+  display: inline;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.prose pre {
+  overflow: auto;
+  background: var(--card);
+  padding: 16px;
+  border-radius: 12px;
+}
+@media (max-width: 970px) {
+  .games {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .photos {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+  .collage button:nth-child(5) {
+    grid-row: auto;
+  }
+}
+@media (max-width: 650px) {
+  .games {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px 12px;
+  }
+  .games strong {
+    font-size: 13px;
+  }
+  .games span {
+    font-size: 12px;
+  }
+  .photos {
+    display: flex;
+    flex-direction: column;
+  }
+  .photos img {
+    height: auto;
+    max-height: 55vh;
+  }
+
+  .posts a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+  }
+  .posts a svg {
+    grid-area: 1/2/3/3;
+  }
+  .posts a div {
+    grid-area: 2/1;
+  }
+}
+@media (max-width: 370px) {
+  .games {
+    grid-template-columns: 1fr 1fr;
+  }
+}

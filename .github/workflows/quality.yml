@@ -17,7 +17,9 @@ jobs:
           fetch-depth: 0
       - name: Check pull request title
         if: github.event_name == 'pull_request'
-        run: node scripts/check-commit-message.mjs --subject "${{ github.event.pull_request.title }}"
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: node scripts/check-commit-message.mjs --subject "$PR_TITLE"
       - name: Check pushed commit messages
         if: github.event_name == 'push'
         run: node scripts/check-commit-message.mjs "${{ github.event.before }}..${{ github.sha }}"
@@ -30,7 +32,16 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
       - run: npm ci
       - run: npm run check
+      - run: npx --no-install playwright install --with-deps chromium
+      - run: npm run test:browser
+      - name: Check standalone starter
+        run: |
+          npm run create -- ../my-site
+          cd ../my-site
+          npm ci
+          npm run check
+          npm run test:browser

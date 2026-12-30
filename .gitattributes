@@ -1,3 +1,12 @@
 * text=auto eol=lf
 *.webp binary
 *.wav binary
+*.m4a binary
+*.mp4 binary
+*.png binary
+*.jpg binary
+*.woff2 binary
+# Preserve upstream license and original Markdown spacing verbatim.
+LICENSE whitespace=-trailing-space
+NOTICE whitespace=-trailing-space
+posts/**/*.md whitespace=-trailing-space

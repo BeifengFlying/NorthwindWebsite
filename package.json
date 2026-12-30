@@ -1,45 +1,32 @@
 {
-  "name": "northwind-personal-site",
-  "version": "2.0.1",
+  "name": "northwind-website",
+  "license": "SEE LICENSE IN LICENSE",
+  "engines": {
+    "node": ">=20.19"
+  },
   "private": true,
-  "description": "Northwind personal website",
   "type": "module",
   "scripts": {
-    "build": "node scripts/build.mjs",
-    "check:commits": "node scripts/check-commit-message.mjs",
-    "check:version": "node scripts/check-version.mjs",
-    "dev": "npm run build && node scripts/serve.mjs --port 4173",
-    "generate:sfx": "node scripts/generate-sfx.mjs",
-    "preview": "node scripts/serve.mjs --port 4173",
-    "check": "npm run build && node scripts/check-project.mjs && npm run test:runtime",
-    "optimize:images": "node scripts/optimize-images.cjs",
-    "prepare": "node scripts/install-git-hooks.mjs",
-    "test:runtime": "node --test scripts/test-runtime.mjs"
-  },
-  "devDependencies": {
-    "esbuild": "^0.28.1",
-    "sharp": "^0.35.3"
-  },
-  "engines": {
-    "node": ">=20"
+    "create": "node create-site.mjs",
+    "check": "npm run build && node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "dev": "vite",
+    "epic": "node epic.mjs",
+    "wallpaper": "node wallpaper.mjs",
+    "build": "vite build && node routes.mjs",
+    "preview": "vite preview"
   },
   "dependencies": {
-    "@chakra-ui/react": "^3.36.1",
-    "@gsap/react": "^2.1.2",
-    "@react-three/drei": "^10.7.8",
-    "@react-three/fiber": "^9.7.0",
-    "@react-three/rapier": "^2.2.0",
-    "animejs": "^4.5.0",
-    "gl-matrix": "^3.4.4",
-    "gsap": "^3.15.0",
-    "lenis": "^1.3.26",
-    "meshline": "^3.3.1",
-    "motion": "^12.43.0",
-    "ogl": "^1.0.11",
-    "postprocessing": "^6.39.4",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8",
-    "react-icons": "^5.7.0",
-    "three": "^0.181.2"
+    "@fontsource-variable/inter": "6.0.1",
+    "lucide-react": "0.544.0",
+    "markdown-it": "14.3.3",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "react-icons": "5.7.0"
+  },
+  "devDependencies": {
+    "playwright": "1.61.1",
+    "rollup": "4.62.4",
+    "vite": "7.3.6"
   }
 }
