@@ -10,11 +10,7 @@ Northwind 是基于 React 和 Vite 的可定制个人主页框架。站点可按
 
 ## 快速开始
 
-推荐使用 Node.js 22.12+ 或 24，包管理器为 npm。
-
-### 创建独立站点
-
-以下命令在仓库的同级目录创建 `my-site`。目标目录必须尚未存在。
+推荐环境：Node.js 22.12+ 或 24，npm。
 
 ```sh
 git clone https://github.com/BeifengFlying/NorthwindWebsite.git
@@ -25,23 +21,14 @@ npm ci
 npm run dev
 ```
 
-启动后，访问终端输出的本地地址。后续配置、开发和构建均在 `my-site` 目录中进行。
-
-### 预览仓库中的个人站
-
-如需预览上图所示的站点，克隆仓库后直接在 `NorthwindWebsite` 根目录执行以下命令，无需运行 `npm run create`。
-
-```sh
-npm ci
-npm run dev
-```
+仅预览示例站时，在仓库根目录运行 `npm ci && npm run dev`。
 
 ## 模块选择
 
-默认创建包含全部模块的站点。首页始终保留，其余模块可通过 `--only` 指定，多个模块名以英文逗号分隔。以下命令任选其一，替换创建步骤中的 `npm run create` 命令。
+默认包含全部模块。创建时可用 `--only` 选择模块，首页始终保留。
 
 ```sh
-# 首页、名片、摄影、音乐和文章，不安装游戏墙和题解
+# 首页、名片、摄影、音乐和文章
 npm run create -- ../my-site --only=card,photos,music,blog
 
 # 首页和题解
@@ -84,14 +71,14 @@ npm run create -- ../my-site --only=home
 
 ## 构建与发布
 
-将 `SITE_URL` 设为站点的正式访问地址。以下命令依次执行生产构建、自动化测试和本地预览：
+构建、测试与本地预览：
 
 ```sh
 SITE_URL=https://example.org npm run check
 npm run preview
 ```
 
-使用静态托管平台时，将构建命令设为 `npm run build`，发布目录设为 `dist/`，并在构建环境中配置 `SITE_URL`。站点应部署在域名根路径下。
+静态托管使用 `npm run build` 构建，将 `dist/` 发布到域名根路径。`SITE_URL` 填写站点的正式地址。
 
 ## 许可与署名
 
