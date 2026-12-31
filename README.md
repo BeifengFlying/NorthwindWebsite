@@ -2,7 +2,7 @@
 
 [北风的个人站](https://beifengflying.pages.dev/) · [配置说明](starter/README.md) · [维护记录](docs/maintenance.md) · [更新日志](changed.md)
 
-用 React 和 Vite 写的静态个人主页。点击头像可以翻名片，背面的贴纸可以撕下来。照片、歌单、游戏、文章和题解各自独立，按需安装。
+用 React 和 Vite 写的静态个人主页。照片、歌单、游戏、文章和题解各自独立，按需安装。
 
 ![北风个人站首页](docs/screenshots/home.jpg)
 
