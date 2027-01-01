@@ -79,6 +79,7 @@ const messages = {
   '抽出唱片': ['抽出唱片', 'Take out record', 'レコードを取り出す', '레코드 꺼내기', 'Достать пластинку', 'Sortir le disque', 'Platte herausnehmen'],
   '收回唱片': ['收回唱片', 'Put record back', 'レコードを戻す', '레코드 넣기', 'Убрать пластинку', 'Ranger le disque', 'Platte zurücklegen'],
   '播放': ['播放', 'Play', '再生', '재생', 'Воспроизвести', 'Lire', 'Abspielen'],
+  '播放进度': ['播放進度', 'Playback position', '再生位置', '재생 위치', 'Позиция воспроизведения', 'Position de lecture', 'Wiedergabeposition'],
   '暂停歌曲': ['暫停歌曲', 'Pause track', '曲を一時停止', '곡 일시 정지', 'Пауза', 'Mettre en pause', 'Titel pausieren'],
   '播放歌曲': ['播放歌曲', 'Play track', '曲を再生', '곡 재생', 'Включить трек', 'Lire le titre', 'Titel abspielen'],
   '暂停唱片': ['暫停唱片', 'Stop spinning', '回転を停止', '회전 멈추기', 'Остановить вращение', 'Arrêter le disque', 'Platte stoppen'],

@@ -1,6 +1,6 @@
 import { useT } from './i18n'
-import React, { useRef, useState, useEffect } from 'react'
-import { ChevronLeft, ChevronRight, ArrowUpRight, ListMusic, Check, Volume1, VolumeX } from 'lucide-react'
+import React, { useRef, useState, useEffect, useLayoutEffect } from 'react'
+import { ChevronLeft, ChevronRight, ArrowUpRight, ListMusic, Check, Volume1, VolumeX, Play, Pause } from 'lucide-react'
 import { Section, Modal } from './shared'
 import { Rail } from './Rail'
 import { useRecordSounds } from './useRecordSounds'
@@ -30,6 +30,45 @@ export default function Music({ setSongPlaying }) {
     <Section title={t('音乐')} sub={t('我的歌单')}><p className="center">{t('暂无歌曲')}</p></Section>
 }
 
+function clock(seconds) {
+  return Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0')
+}
+
+function Timeline({ sound, src, running, toggle, setPlayback }) {
+  const t = useT()
+  const [time, setTime] = useState(0)
+  const [duration, setDuration] = useState(0)
+  const label = t(running ? '暂停歌曲' : '播放歌曲')
+  const position = Math.min(time, duration)
+  return (
+    <div className="track-controls">
+      <button aria-label={label} title={label} onClick={toggle}>
+        {running ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
+      </button>
+      <span>{clock(position)}</span>
+      <input type="range" aria-label={t('播放进度')} aria-valuetext={clock(position) + ' / ' + clock(duration)}
+        min="0" max={duration || 1} step="0.1" disabled={!duration} value={position}
+        style={{ '--played': (duration ? position / duration * 100 : 0) + '%' }}
+        onChange={(e) => {
+          const next = e.target.valueAsNumber
+          sound.current.currentTime = next
+          setTime(next)
+        }} />
+      <span>{duration ? clock(duration) : '–:––'}</span>
+      {src && (
+        <audio ref={sound} preload="metadata" src={src}
+          onDurationChange={({ currentTarget: a }) => setDuration(Number.isFinite(a.duration) ? a.duration : 0)}
+          onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
+          onPause={(e) => {
+            if (e.currentTarget === sound.current && e.currentTarget.paused) setPlayback('paused')
+          }}
+          onEnded={() => setPlayback('paused')}
+          onError={() => { if (running) setPlayback('failed') }} />
+      )}
+    </div>
+  )
+}
+
 function Player({ setSongPlaying }) {
   const t = useT()
   const [index, setIndex] = useState(0)
@@ -56,23 +95,23 @@ function Player({ setSongPlaying }) {
   function toggle() {
     setPlayback((state) => (state === 'running' ? 'paused' : 'running'))
   }
+  // Reserve playback during the needle animation and across track changes.
+  const ownsAudio = running && Boolean(current.audio)
+  useLayoutEffect(() => {
+    if (!ownsAudio) return
+    setSongPlaying(true)
+    return () => setSongPlaying(false)
+  }, [ownsAudio, setSongPlaying])
   useEffect(() => {
     const audio = sound.current
     if (!audio || !running) return
     let active = true
-    const id = setTimeout(
-      () => {
-        audio.play().catch(() => {
-          if (active) setPlayback('failed')
-        })
-      },
-      audio.currentTime || matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 950
-    )
+    audio.play().catch(() => {
+      if (active) setPlayback('failed')
+    })
     return () => {
       active = false
-      clearTimeout(id)
       audio.pause()
-      setSongPlaying(false)
     }
   }, [current, running])
   useEffect(() => {
@@ -159,6 +198,16 @@ function Player({ setSongPlaying }) {
               <ChevronRight />
             </button>
           </div>
+          {current.audio ? (
+            <Timeline key={current.audio} sound={sound} src={current.audio}
+              running={running} toggle={toggle} setPlayback={setPlayback} />
+          ) : deck && (
+            <div className="track-controls" style={{ display: 'flex', justifyContent: 'center' }}>
+              <button onClick={toggle} aria-label={t(running ? '暂停唱片' : '旋转唱片')}>
+                {running ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
+              </button>
+            </div>
+          )}
           <div className="platforms row">
             {[current, ...(current.alternatives || [])].filter((p) => p.webUrl).map((p) => (
               <a href={p.webUrl} target="_blank" rel="noreferrer" key={p.webUrl}>
@@ -167,12 +216,6 @@ function Player({ setSongPlaying }) {
               </a>
             ))}
           </div>
-          {deck && current.audio && (
-            <audio key={current.audio} ref={sound} preload="none" src={current.audio}
-              onPlaying={() => setSongPlaying(true)}
-              onPause={() => setSongPlaying(false)}
-              onEnded={() => setPlayback('paused')} />
-          )}
           {playback === 'failed' && <p role="alert">{t('音频暂时无法播放')}</p>}
         </div>
         {list && (

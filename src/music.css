@@ -162,6 +162,51 @@
   border-radius: 50%;
   background: var(--glass);
 }
+.track-controls {
+  display: grid;
+  grid-template-columns: 44px auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(8px, 1.5vw, 16px);
+  width: min(100%, 480px);
+  margin: 14px auto 0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.track-controls button {
+  background: var(--card);
+  color: var(--accent);
+  box-shadow: 0 4px 16px #112b5214;
+}
+.track-controls button svg { width: 19px; }
+.track-controls .lucide-play { translate: 1px; }
+.track-controls input {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  background: linear-gradient(to right, var(--accent) var(--played), color-mix(in srgb, var(--muted) 25%, transparent) 0) center / 100% 5px no-repeat;
+}
+.track-controls input:disabled { opacity: .5; cursor: default; }
+.track-controls input::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  background: var(--accent);
+  border-radius: 50%;
+}
+.track-controls input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: none;
+  background: var(--accent);
+  border-radius: 50%;
+}
+.track-controls + .platforms { margin-top: 12px; }
 .platforms {
   flex-wrap: wrap;
   margin-top: clamp(16px, 3vh, 32px);

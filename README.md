@@ -8,6 +8,15 @@ Northwind 是基于 React 和 Vite 的可定制个人主页框架。站点可按
 
 仓库只附带示例数据。请在独立目录建站，并将个人素材保存在自己的私有仓库。
 
+## 界面示例
+
+<p align="center">
+  <img src="docs/screenshots/desktop.jpg" width="76%" alt="桌面端首页" />
+  <img src="docs/screenshots/mobile.jpg" width="20.6%" alt="移动端首页" />
+</p>
+
+截图来自实际站点，头像、昵称与简介已替换为示例内容。安装后使用框架自带的示例素材。
+
 ## 快速开始
 
 推荐环境：Node.js 22.12+ 或 24，npm。

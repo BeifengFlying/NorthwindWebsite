@@ -1,5 +1,5 @@
 import { useT } from './i18n'
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Volume2, VolumeX } from 'lucide-react'
 import './volume.css'
 import site from '../site.config'
@@ -95,6 +95,12 @@ export default function Volume({ immersive, blocked, page }) {
   }
 
   useEffect(() => setOpen(false), [page, blocked])
+  useLayoutEffect(() => {
+    if (blocked) {
+      audio.current.pause()
+      persist()
+    }
+  }, [blocked])
   useEffect(() => {
     if (!needsGesture || !level || blocked) return
     function retry(event) {
@@ -175,11 +181,12 @@ export default function Volume({ immersive, blocked, page }) {
       <audio ref={audio} loop preload="none" />
       <button
         ref={trigger}
-        aria-label={label}
+        aria-label={blocked ? t('歌曲播放中，背景音乐暂歇') : label}
         title={blocked ? t('歌曲播放中，背景音乐暂歇') : label + ' · ' + site.soundtrack.title}
         aria-expanded={open}
         onClick={() => {
           show()
+          if (blocked) return
           change(needsGesture ? level : level ? 0 : last.current)
         }}
       >
@@ -187,7 +194,7 @@ export default function Volume({ immersive, blocked, page }) {
       </button>
       {open && (
         <div className="volume-panel" data-dragging={dragging}>
-          {blocked ? <p role="status">{level ? t('歌曲暂停后继续播放背景音乐') : t('歌曲播放中，背景音乐已关闭')}</p> :
+          {blocked ? <p role="status">{t('歌曲播放中，背景音乐暂歇')}</p> :
             failed ? <p role="status">{t('音乐播放失败，点击重试')}</p> :
             fixed ? <p role="status">{t('请用设备音量键调节')}</p> : (
             <>
