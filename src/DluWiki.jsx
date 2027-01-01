@@ -184,7 +184,7 @@ export default function DluWiki() {
             <h2>{t('编辑与勘误')}</h2>
             <p>词条的修订历史里能查到谁在什么时候改过哪一段。</p>
             <p>如果发现内容有误，可以把词条名和资料出处发给我。学校的通知请附上原文链接和发布日期。</p>
-            <a href="mailto:beifengflying@163.com">beifengflying@163.com <ArrowUpRight /></a>
+            <a href="mailto:editor@example.org">editor@example.org <ArrowUpRight /></a>
           </div>
           <div className="wiki-people">
             <Shot file="contributor-card.png" title="贡献者名录" format="phone" />

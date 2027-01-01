@@ -4,9 +4,9 @@ Northwind 是基于 React 和 Vite 的可定制个人主页框架。站点可按
 
 框架采用 [PerryLink GPLNC-1.0](LICENSE) 许可证，其中 **NC 表示 No Claude**，并非 Non-Commercial。示例站中的个人文章、题解、照片、音视频及第三方素材不在该许可范围内。
 
-[在线示例](https://beifengflying.pages.dev/) · [配置指南](starter/README.md) · [维护文档](docs/maintenance.md) · [更新日志](changed.md)
+[配置指南](starter/README.md) · [维护文档](docs/maintenance.md) · [更新日志](changed.md)
 
-![北风个人站首页](docs/screenshots/home.jpg)
+仓库只附带示例数据。请在独立目录建站，并将个人素材保存在自己的私有仓库。
 
 ## 快速开始
 
@@ -55,19 +55,6 @@ npm run create -- ../my-site --only=home
 - **本地音频**：文件名（不含扩展名）须与曲目的 `title` 完全一致。例如，`"title": "山雀"` 对应 `src/audio/山雀.m4a`。该目录下的音频默认由 Git 忽略，使用远程构建时需单独提供音频文件。
 - **图文文章**：建议将正文和配图保存在同一目录。例如，在 `posts/随笔/index.md` 中使用 `![配图](照片.jpg)` 引用同目录的图片。
 - **界面语言**：支持简体中文、繁体中文、英语、日语、韩语、俄语、法语和德语。语言切换仅影响界面文本，文章、题解和曲目信息保留原文。
-
-## 页面截图
-
-| 手机导航 | 题解目录 | 代码高亮 |
-| :---: | :---: | :---: |
-| ![手机导航](docs/screenshots/mobile.jpg) | ![题解目录](docs/screenshots/solutions.jpg) | ![代码高亮](docs/screenshots/code.jpg) |
-
-<details>
-<summary>名片背面与贴纸</summary>
-
-![名片背面与贴纸](docs/screenshots/card.jpg)
-
-</details>
 
 ## 构建与发布
 
