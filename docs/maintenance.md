@@ -70,12 +70,7 @@ npm run build
 - 本地脚本使用 FFmpeg（支持 `FFMPEG` 指定路径；本机也可复用 uv 离线缓存中的 imageio-ffmpeg）。从同一份原片生成 `public/wallpaper/sky.mp4`、`mobile.mp4` 和 `poster.jpg`。前两份为 H.264 / yuv420p，最多 30 fps，索引前置；转码时丢弃原声，避免和背景音乐混在一起。直接手工替换需同步更新这三个文件，仅改扩展名不会转码。日常构建无需安装 FFmpeg。
 - 首页先显示静帧，再静音循环。视口宽度 ≤760px 使用手机版；检测到省流、2G/3G、减少动态效果或静帧下载超过 1.2 秒，默认不请求视频，点左下角播放。切到后台自动暂停，手动暂停后切回不重播。内页不加载壁纸。
 
-头像 public/avatar.jpg，动态框 public/frame.png，静态版 public/frame-still.png。来源：[Steam 主页](https://steamcommunity.com/profiles/76561199517821069)。
-
-- 点击头像打开双面名片，点按或横拖翻面，上下拖动查看厚度。拖动背面的 Flying 贴纸超过 18px 即可撕下，关闭名片后还能在首页拖动，轻点可贴回。贴纸位置只在当前首页保留。图稿与二维码在 `public/card`，链接在 `site.config.js`。
-- CourseWatch 发布页 `/coursewatch/`：源文件与截图位于 `public/coursewatch`，下载按钮读取 GitHub Releases。
-- DLU Wiki 介绍页 `/dluwiki/`：项目介绍页，提供电脑和手机预览、查课、地图、年鉴、商家、共建和常见问题。上线时间暂定。资料取自 `dluwiki-deck_20261203_163629.pptx` 和项目开发版，不访问测试站。页面在 `src/DluWiki.jsx`，截图在 `public/dluwiki/`。商家头像取自 2560 × 1270 的 `merchant-list.png`，更换截图时同步核对 `MerchantList` 的取景位置。
-- 全站背景音乐《Ridgeline》：由站主提供的 WAV 转为 `public/Ridgeline.m4a`，4 分钟独立循环。默认关闭，不预加载；点首页右下或内页右上扬声器开关，首次音量 40%，关闭时暂停并保留进度。站内切页不中断。同一标签页刷新、离站再返回时读取上一次的进度和音量。浏览器拦截自动播放时，点一下页面即可续播。站内歌曲开始播放时背景音乐暂停，歌曲暂停、结束或离开音乐页后恢复；单纯旋转唱片不影响背景音乐。左下角只控制壁纸画面，视频循环不影响音乐。鼠标悬停、触屏点按或键盘聚焦可展开音量，拖动或用方向键调节时显示等值公式。限制网页音量的设备使用系统音量键。
+在独立站点的 `site.config.js` 中配置头像 `avatar`、头像框 `frame`、名片 `card` 和背景音乐 `soundtrack`。素材路径相对于站点根目录。示例不提供个人账号、二维码或音视频。扩展页面通过 `extraPages` 注册。
 
 ## 摄影与音乐
 
